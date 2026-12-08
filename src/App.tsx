@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { INITIAL_WORKS, LiteraryWork, WorkKind } from './data/works';
-import { Navbar } from './components/Navbar';
+import { Navbar, NavTabId } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WriteWorkModal } from './components/WriteWorkModal';
 import { HomePage } from './pages/HomePage';
 import { StoriesPage } from './pages/StoriesPage';
 import { PoemsPage } from './pages/PoemsPage';
+import { DursunAliPage } from './pages/DursunAliPage';
 import { AboutPage } from './pages/AboutPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 
@@ -13,6 +14,7 @@ type RouteState =
   | { page: 'home' }
   | { page: 'stories' }
   | { page: 'poems' }
+  | { page: 'dursunAli' }
   | { page: 'about' }
   | { page: 'detail'; kind: WorkKind; id: string };
 
@@ -36,6 +38,9 @@ function parseHash(hash: string): RouteState {
     }
     return { page: 'poems' };
   }
+  if (parts[0] === 'dursun-ali-erzincanli') {
+    return { page: 'dursunAli' };
+  }
   if (parts[0] === 'hakkimda') {
     return { page: 'about' };
   }
@@ -50,6 +55,8 @@ function toHash(route: RouteState): string {
       return '#/hikayelerim';
     case 'poems':
       return '#/siirlerim';
+    case 'dursunAli':
+      return '#/dursun-ali-erzincanli';
     case 'about':
       return '#/hakkimda';
     case 'detail':
@@ -63,6 +70,7 @@ export default function App() {
   const [route, setRoute] = useState<RouteState>(() =>
     parseHash(window.location.hash)
   );
+  const [dursunAliAutoPlaySignal, setDursunAliAutoPlaySignal] = useState(0);
 
   const [userWorks, setUserWorks] = useState<LiteraryWork[]>(() => {
     try {
@@ -136,20 +144,13 @@ export default function App() {
   }, [route, allWorks]);
 
   useEffect(() => {
-    if (route.page === 'stories') {
-      document.title = 'Hikayelerim — Deniz Karahan';
-    } else if (route.page === 'poems') {
-      document.title = 'Şiirlerim — Deniz Karahan';
-    } else if (route.page === 'about') {
-      document.title = 'Hakkımda — Deniz Karahan';
-    } else if (route.page === 'detail' && activeWork) {
-      document.title = `${activeWork.title} — Deniz Karahan`;
-    } else {
-      document.title = 'Deniz Karahan — Hikayelerim ve Şiirlerim';
-    }
+    document.title = 'baymakci';
   }, [route, activeWork]);
 
   const navigateToRoute = (nextRoute: RouteState) => {
+    if (nextRoute.page === 'dursunAli') {
+      setDursunAliAutoPlaySignal((prev) => prev + 1);
+    }
     const targetHash = toHash(nextRoute);
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
@@ -159,7 +160,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  const navigateTab = (tab: 'home' | 'stories' | 'poems' | 'about') => {
+  const navigateTab = (tab: NavTabId) => {
     navigateToRoute({ page: tab });
   };
 
@@ -198,7 +199,7 @@ export default function App() {
     return String(count).padStart(2, '0');
   };
 
-  const activeNavTab: 'home' | 'stories' | 'poems' | 'about' =
+  const activeNavTab: NavTabId =
     route.page === 'detail'
       ? route.kind === 'story'
         ? 'stories'
@@ -237,6 +238,10 @@ export default function App() {
             onSelectPoem={openWorkDetail}
             onOpenWriteModal={() => openWriteModal('poem')}
           />
+        )}
+
+        {route.page === 'dursunAli' && (
+          <DursunAliPage autoPlaySignal={dursunAliAutoPlaySignal} />
         )}
 
         {route.page === 'about' && (

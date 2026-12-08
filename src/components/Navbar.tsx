@@ -1,25 +1,31 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
-export type PageRoute = 'home' | 'stories' | 'poems' | 'about' | 'detail';
+export type NavTabId =
+  | 'home'
+  | 'stories'
+  | 'poems'
+  | 'dursunAli'
+  | 'about';
 
 interface NavbarProps {
-  activeTab: 'home' | 'stories' | 'poems' | 'about';
-  onNavigate: (tab: 'home' | 'stories' | 'poems' | 'about') => void;
+  activeTab: NavTabId;
+  onNavigate: (tab: NavTabId) => void;
   onOpenWriteModal: () => void;
 }
 
-const NAV_ITEMS: Array<{ id: 'home' | 'stories' | 'poems' | 'about'; label: string }> = [
+const NAV_ITEMS: Array<{ id: NavTabId; label: string }> = [
   { id: 'home', label: 'Ana Sayfa' },
   { id: 'stories', label: 'Hikayelerim' },
   { id: 'poems', label: 'Şiirlerim' },
+  { id: 'dursunAli', label: 'Dursun Ali Erzincanlı Şiirleri' },
   { id: 'about', label: 'Hakkımda' },
 ];
 
 export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSelect = (tab: 'home' | 'stories' | 'poems' | 'about') => {
+  const handleSelect = (tab: NavTabId) => {
     onNavigate(tab);
     setMobileMenuOpen(false);
   };
@@ -33,13 +39,13 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
           onClick={() => handleSelect('home')}
           className="font-serif text-xl font-semibold tracking-tight text-zinc-900 hover:text-[#1E3A8A] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A8A]"
         >
-          Deniz Karahan
+          baymakci
         </button>
 
-        {/* Zone 2: 4 Single-line Nav Tabs */}
+        {/* Zone 2: 5 Single-line Nav Tabs */}
         <nav
           aria-label="Ana gezinme"
-          className="hidden md:flex items-center gap-7"
+          className="hidden lg:flex items-center gap-6"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -82,16 +88,16 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 text-zinc-700 hover:text-zinc-950 rounded-md border border-zinc-200 bg-white cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-zinc-700 hover:text-zinc-950 rounded-md border border-zinc-200 bg-white cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile / Tablet Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-zinc-200 bg-white px-6 py-4 space-y-2">
+        <div className="lg:hidden border-t border-zinc-200 bg-white px-6 py-4 space-y-2">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -110,7 +116,7 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
               </button>
             );
           })}
-          <div className="pt-2 border-t border-zinc-100">
+          <div className="pt-2 border-t border-zinc-100 sm:hidden">
             <button
               type="button"
               onClick={() => {

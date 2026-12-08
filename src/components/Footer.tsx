@@ -1,5 +1,7 @@
+import { NavTabId } from './Navbar';
+
 interface FooterProps {
-  onNavigate: (tab: 'home' | 'stories' | 'poems' | 'about') => void;
+  onNavigate: (tab: NavTabId) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -8,10 +10,10 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div>
           <p className="font-serif text-base font-medium text-zinc-900">
-            Deniz Karahan
+            baymakci
           </p>
           <p className="text-xs text-zinc-500 mt-1">
-            © 2026 Deniz Karahan · Tüm hakları saklıdır.
+            © 2026 baymakci · Tüm hakları saklıdır.
           </p>
         </div>
 
@@ -36,6 +38,13 @@ export function Footer({ onNavigate }: FooterProps) {
             className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
           >
             Şiirlerim
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('dursunAli')}
+            className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Dursun Ali Erzincanlı Şiirleri
           </button>
           <button
             type="button"

@@ -234,7 +234,7 @@ export function WorkDetailPage({
             </div>
 
             <div className="mt-10 pt-6 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
-              <span>Deniz Karahan</span>
+              <span>baymakci</span>
               <span>
                 {work.location}, {work.date}
               </span>

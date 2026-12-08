@@ -281,7 +281,7 @@ export function HomePage({
             “Yazmak, gündelik hayatın gürültüsü arasında kaybolan küçük ayrıntılara yeniden bir isim vermektir.”
           </blockquote>
           <p className="mt-4 text-xs tracking-widest uppercase text-zinc-500">
-            Deniz Karahan · Çalışma Notları
+            baymakci · Çalışma Notları
           </p>
         </div>
       </section>
