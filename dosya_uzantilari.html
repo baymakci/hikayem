@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dosya Uzantıları Oyunu</title>
+  <style>
+    :root {
+      --navy: #173b70;
+      --blue: #2563eb;
+      --bg: #eef5ff;
+      --yellow: #f5c400;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--navy);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .game { width: min(760px, 100%); text-align: center; }
+    h1 { margin: 4px 0 8px; font-size: clamp(23px, 4vw, 32px); }
+    .intro { color: #334155; margin: 0 0 20px; line-height: 1.5; }
+    .score-row {
+      display: flex; justify-content: space-between; gap: 12px;
+      margin: 0 auto 14px; max-width: 650px; font-weight: bold;
+    }
+    .card {
+      background: #fff; border: 2px solid #c7d8ef; border-radius: 18px;
+      padding: 20px 14px 18px; margin: 0 auto 20px;
+      max-width: 650px; box-shadow: 0 8px 22px rgba(23,59,112,.07);
+    }
+    .file-icon { font-size: 64px; line-height: 1.2; }
+    .extension { font-size: clamp(32px, 6vw, 42px); font-weight: 800; color: #2457a6; margin: 5px 0; }
+    .filename { color: #64748b; font-size: 15px; }
+    h2 { font-size: 20px; margin: 18px 0 12px; }
+    .choices { display: grid; gap: 10px; max-width: 650px; margin: auto; }
+    button {
+      font: inherit; cursor: pointer; border-radius: 12px;
+      transition: transform .12s, background .12s;
+    }
+    .choice {
+      min-height: 58px; padding: 12px 16px; border: 2px solid #c7d8ef;
+      background: white; color: var(--navy); font-weight: 700; font-size: 16px;
+      text-align: left;
+    }
+    .choice:hover:not(:disabled) { background: #dbeafe; transform: translateY(-1px); }
+    .choice:disabled { cursor: default; opacity: 1; }
+    .choice.correct { background: #dcfce7; border-color: #86d6a1; color: #166534; }
+    .choice.wrong { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .result { min-height: 30px; margin: 15px 0 0; font-size: 19px; font-weight: 800; }
+    .result.good { color: #15803d; }
+    .result.bad { color: #b91c1c; }
+    .star { height: 54px; font-size: 42px; line-height: 1.2; color: var(--yellow); }
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .action {
+      border: 0; padding: 12px 20px; font-weight: 700;
+      background: var(--blue); color: white;
+    }
+    .action.secondary { background: #dbeafe; color: var(--navy); }
+    .action:disabled { opacity: .45; cursor: not-allowed; }
+    .finish { font-size: 20px; font-weight: 800; line-height: 1.5; }
+    @media (max-width: 480px) {
+      body { padding: 18px 12px; }
+      .score-row { font-size: 14px; }
+      .choice { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>🗂️ DOSYA UZANTILARINI TANIYALIM!</h1>
+    <p class="intro">Dosya kartına bak. Dosyanın türünü 3 seçenek arasından bul!</p>
+
+    <div class="score-row">
+      <span id="progress">Soru: 1 / 12</span>
+      <span id="score">⭐ Puan: 0</span>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <div class="file-icon" id="fileIcon">🖼️</div>
+      <div class="extension" id="extension">.jpg</div>
+      <div class="filename" id="filename">tatil.jpg</div>
+    </section>
+
+    <h2 id="question">Bu dosya türü hangisidir?</h2>
+    <div class="choices" id="choices">
+      <button class="choice" type="button"></button>
+      <button class="choice" type="button"></button>
+      <button class="choice" type="button"></button>
+    </div>
+
+    <div class="result" id="result" role="status"></div>
+    <div class="star" id="star" aria-label="Doğru cevap yıldızı"></div>
+
+    <div class="actions">
+      <button class="action" id="next" type="button" disabled>Sonraki Soru ➜</button>
+      <button class="action secondary" id="restart" type="button">Oyunu Baştan Başlat</button>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      { extension: ".jpg",  type: "Görsel dosyası",         icon: "🖼️", example: "tatil.jpg" },
+      { extension: ".png",  type: "Görsel dosyası",         icon: "🌄", example: "manzara.png" },
+      { extension: ".mp3",  type: "Ses dosyası",            icon: "🎵", example: "muzik.mp3" },
+      { extension: ".wav",  type: "Ses dosyası",            icon: "🔊", example: "kayit.wav" },
+      { extension: ".mp4",  type: "Video dosyası",          icon: "🎬", example: "film.mp4" },
+      { extension: ".mov",  type: "Video dosyası",          icon: "📹", example: "video.mov" },
+      { extension: ".pdf",  type: "PDF belgesi",            icon: "📕", example: "kitap.pdf" },
+      { extension: ".docx", type: "Word metin belgesi",     icon: "📝", example: "odev.docx" },
+      { extension: ".txt",  type: "Düz metin dosyası",      icon: "📄", example: "notlar.txt" },
+      { extension: ".pptx", type: "PowerPoint sunusu",      icon: "📊", example: "sunum.pptx" },
+      { extension: ".xlsx", type: "Excel hesap tablosu",   icon: "📈", example: "notlar.xlsx" },
+      { extension: ".zip",  type: "Sıkıştırılmış dosya",    icon: "🗜️", example: "dosyalar.zip" }
+    ];
+
+    const TYPES = [...new Set(QUESTIONS.map(q => q.type))];
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const iconEl = document.getElementById("fileIcon");
+    const extensionEl = document.getElementById("extension");
+    const filenameEl = document.getElementById("filename");
+    const resultEl = document.getElementById("result");
+    const starEl = document.getElementById("star");
+    const nextBtn = document.getElementById("next");
+    const choiceButtons = [...document.querySelectorAll(".choice")];
+
+    let questions = [];
+    let questionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let shownChoices = [];
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      questions = shuffle(QUESTIONS);
+      questionIndex = 0;
+      score = 0;
+      scoreEl.textContent = "⭐ Puan: 0";
+      nextBtn.textContent = "Sonraki Soru ➜";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      resultEl.textContent = "";
+      resultEl.className = "result";
+      starEl.textContent = "";
+      nextBtn.disabled = true;
+      choiceButtons.forEach(button => {
+        button.disabled = false;
+        button.className = "choice";
+      });
+
+      if (questionIndex >= questions.length) {
+        finishGame();
+        return;
+      }
+
+      const question = questions[questionIndex];
+      progressEl.textContent = `Soru: ${questionIndex + 1} / ${questions.length}`;
+      iconEl.textContent = question.icon;
+      extensionEl.textContent = question.extension;
+      filenameEl.textContent = question.example;
+
+      const wrongTypes = TYPES.filter(type => type !== question.type);
+      shownChoices = shuffle([...shuffle(wrongTypes).slice(0, 2), question.type]);
+      shownChoices = shuffle(shownChoices);
+
+      choiceButtons.forEach((button, index) => {
+        button.textContent = `${String.fromCharCode(65 + index)})  ${shownChoices[index]}`;
+        button.onclick = () => answer(index);
+      });
+    }
+
+    function answer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const question = questions[questionIndex];
+      const selectedType = shownChoices[selectedIndex];
+
+      choiceButtons.forEach(button => button.disabled = true);
+
+      if (selectedType === question.type) {
+        score += 10;
+        scoreEl.textContent = `⭐ Puan: ${score}`;
+        resultEl.textContent = "DOĞRU CEVAP! Harikasın!";
+        resultEl.className = "result good";
+        starEl.textContent = "⭐";
+        choiceButtons[selectedIndex].classList.add("correct");
+      } else {
+        resultEl.textContent = `Bu kez olmadı. Doğru cevap: ${question.type}`;
+        resultEl.className = "result bad";
+        starEl.textContent = "";
+        choiceButtons[selectedIndex].classList.add("wrong");
+        const correctIndex = shownChoices.indexOf(question.type);
+        choiceButtons[correctIndex].classList.add("correct");
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      questionIndex++;
+      showQuestion();
+    }
+
+    function finishGame() {
+      progressEl.textContent = `Tamamlandı: ${questions.length} / ${questions.length}`;
+      iconEl.textContent = "🏆";
+      extensionEl.textContent = "OYUN BİTTİ!";
+      filenameEl.textContent = "Tüm dosya uzantılarını tamamladın.";
+      choiceButtons.forEach(button => {
+        button.textContent = "";
+        button.disabled = true;
+        button.className = "choice";
+      });
+      resultEl.textContent = `Tebrikler! ${questions.length} soruda ${score} puan aldın.`;
+      resultEl.className = "result good finish";
+      starEl.textContent = "🌟";
+      nextBtn.disabled = true;
+      nextBtn.textContent = "Tamamlandı";
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+    document.getElementById("restart").addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>
