@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dosya Uzantıları 2 — Klasörleme Oyunu — baymakci</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #1e3a8a;
+        --ok: #166534;
+        --ok-bg: #dcfce7;
+        --ok-border: #86efac;
+        --err: #991b1b;
+        --err-bg: #fee2e2;
+        --err-border: #fca5a5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, .font-serif {
+        font-family: "Playfair Display", Georgia, serif;
+      }
+
+      .topbar {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .topbar-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 20px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .sound-toggle {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .back-link {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+
+      .game-shell {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      }
+
+      .hero-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero-row h1 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      }
+
+      .hero-row p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .hud {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hud-box {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 14px;
+        text-align: center;
+        min-width: 78px;
+      }
+
+      .hud-label {
+        display: block;
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .hud-val {
+        display: block;
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .progress-track {
+        margin-top: 16px;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #1e3a8a, #2563eb);
+        border-radius: 999px;
+        transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .arena {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (max-width: 760px) {
+        .arena {
+          grid-template-columns: 1fr;
+        }
+        .game-shell {
+          padding: 20px 16px;
+        }
+      }
+
+      .active-file-card {
+        border: 2px dashed #93c5fd;
+        background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+        border-radius: 18px;
+        padding: 24px 18px;
+        text-align: center;
+        cursor: grab;
+        user-select: none;
+        transition: transform 150ms ease, box-shadow 150ms ease;
+      }
+
+      .active-file-card:active {
+        cursor: grabbing;
+        transform: scale(0.98);
+      }
+
+      .active-file-card.dragging {
+        opacity: 0.65;
+        transform: scale(0.96);
+      }
+
+      .drag-tip {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 12px;
+      }
+
+      .file-svg {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 12px;
+      }
+
+      .ext-pill {
+        display: inline-block;
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--accent);
+        background: #ffffff;
+        border: 2px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 4px 16px;
+      }
+
+      .file-title {
+        margin-top: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+
+      .file-sub {
+        margin-top: 2px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .folders-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 520px) {
+        .folders-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .folder-drop {
+        border: 2px solid var(--border);
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 18px 16px;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+        transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .folder-drop:hover {
+        border-color: #60a5fa;
+        background: #f8fbff;
+        transform: translateY(-2px);
+      }
+
+      .folder-drop.drag-over {
+        border-color: var(--accent);
+        background: #eff6ff;
+        transform: scale(1.02);
+      }
+
+      .folder-drop.correct-flash {
+        border-color: var(--ok);
+        background: var(--ok-bg);
+      }
+
+      .folder-drop.wrong-flash {
+        border-color: var(--err);
+        background: var(--err-bg);
+      }
+
+      .folder-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .folder-icon {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+      }
+
+      .folder-name {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: block;
+      }
+
+      .folder-desc {
+        font-size: 0.78rem;
+        color: var(--muted);
+        display: block;
+        margin-top: 2px;
+      }
+
+      .folder-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 24px;
+        padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .mini-ext {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 6px;
+        padding: 2px 7px;
+      }
+
+      .feedback-bar {
+        margin-top: 20px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: none;
+      }
+
+      .feedback-bar.show {
+        display: block;
+      }
+
+      .feedback-bar.good {
+        background: var(--ok-bg);
+        border: 1px solid var(--ok-border);
+        color: var(--ok);
+      }
+
+      .feedback-bar.bad {
+        background: var(--err-bg);
+        border: 1px solid var(--err-border);
+        color: var(--err);
+      }
+
+      .finish-box {
+        display: none;
+        text-align: center;
+        padding: 28px 12px;
+      }
+
+      .finish-box.show {
+        display: block;
+      }
+
+      .finish-box h2 {
+        margin: 12px 0 6px;
+        font-size: 1.9rem;
+      }
+
+      .finish-box p {
+        margin: 0 0 22px;
+        color: var(--muted);
+      }
+
+      .btn-primary {
+        border: 0;
+        background: var(--accent);
+        color: #ffffff;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-primary:hover {
+        background: #172554;
+      }
+
+      .controls-row {
+        margin-top: 18px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .btn-secondary {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./" class="brand">baymakci</a>
+        <div class="topbar-actions">
+          <button type="button" id="sound-toggle" class="sound-toggle">🔊 Ses Açık</button>
+          <a href="./#/oyunlar" class="back-link">← Oyunlar Sayfasına Dön</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="game-shell">
+        <div class="hero-row">
+          <div>
+            <h1>Dosya Uzantıları 2 — Klasörleme</h1>
+            <p>Dosya kartını doğru klasöre sürükle ya da klasörün üzerine tıkla!</p>
+          </div>
+          <div class="hud">
+            <div class="hud-box">
+              <span class="hud-label">Dosya</span>
+              <span class="hud-val" id="progress">1 / 16</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-label">Doğru</span>
+              <span class="hud-val" id="score">0</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-label">Seri</span>
+              <span class="hud-val" id="streak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div id="arena" class="arena">
+          <div id="active-file" class="active-file-card" draggable="true">
+            <div class="drag-tip">Sürükle veya sağdaki klasöre tıkla</div>
+            <div class="file-svg" id="file-svg"></div>
+            <div class="ext-pill" id="ext-pill">.jpg</div>
+            <div class="file-title" id="file-title">tatil_foto.jpg</div>
+            <div class="file-sub" id="file-sub">Görüntü dosyası</div>
+          </div>
+
+          <div class="folders-grid" id="folders-grid"></div>
+        </div>
+
+        <div id="feedback-bar" class="feedback-bar" aria-live="polite"></div>
+
+        <div id="finish-box" class="finish-box">
+          <div id="trophy-wrap"></div>
+          <h2>Tüm Dosyalar Klasörlendi!</h2>
+          <p id="finish-text"></p>
+          <button type="button" id="play-again" class="btn-primary">Yeniden Oyna</button>
+        </div>
+
+        <div class="controls-row" id="controls-row">
+          <button type="button" id="restart-btn" class="btn-secondary">Oyunu Sıfırla</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const FOLDERS = [
+        {
+          id: "media",
+          name: "Görsel & Medya",
+          desc: "Resim, ses ve video dosyaları",
+          color: "#0284C7",
+          bg: "#E0F2FE"
+        },
+        {
+          id: "office",
+          name: "Ofis & Belgeler",
+          desc: "Metin, PDF, sunum ve tablolar",
+          color: "#16A34A",
+          bg: "#DCFCE7"
+        },
+        {
+          id: "web",
+          name: "Web & Kod",
+          desc: "Web sayfaları ve yazılım kodları",
+          color: "#4F46E5",
+          bg: "#EEF2FF"
+        },
+        {
+          id: "archive",
+          name: "Arşiv & Sistem",
+          desc: "Sıkıştırılmış paketler ve programlar",
+          color: "#D97706",
+          bg: "#FEF3C7"
+        }
+      ];
+
+      function folderSvg(color, bg) {
+        return `
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 16C6 12.69 8.69 10 12 10H25L30 16H52C55.31 16 58 18.69 58 22V48C58 51.31 55.31 54 52 54H12C8.69 54 6 51.31 6 48V16Z" fill="${bg}" stroke="${color}" stroke-width="3"/>
+            <path d="M14 34H50" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+          </svg>`;
+      }
+
+      function fileSvg(label, stroke, tint) {
+        return `
+          <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 12H68L88 32V98H22V12Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M68 12V32H88" fill="${tint}" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="31" y="45" width="48" height="22" rx="6" fill="${stroke}"/>
+            <text x="55" y="60" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="sans-serif">${label}</text>
+            <path d="M32 78H78M32 86H62" stroke="${tint}" stroke-width="5" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      const FILES = [
+        { ext: ".jpg",  name: "tatil_ani.jpg",    folder: "media",   label: "JPG",  color: "#0284C7", tint: "#BAE6FD", hint: "Fotoğraf dosyası" },
+        { ext: ".png",  name: "saydam_logo.png",  folder: "media",   label: "PNG",  color: "#0EA5E9", tint: "#BAE6FD", hint: "Şeffaf görsel" },
+        { ext: ".svg",  name: "vektor_cizim.svg", folder: "media",   label: "SVG",  color: "#0284C7", tint: "#BAE6FD", hint: "Vektör grafik" },
+        { ext: ".mp3",  name: "sarki_dinle.mp3",  folder: "media",   label: "MP3",  color: "#7C3AED", tint: "#DDD6FE", hint: "Müzik / ses dosyası" },
+        { ext: ".mp4",  name: "belgesel.mp4",     folder: "media",   label: "MP4",  color: "#E11D48", tint: "#FECDD3", hint: "Video dosyası" },
+        { ext: ".pdf",  name: "kitap_ozeti.pdf",  folder: "office",  label: "PDF",  color: "#DC2626", tint: "#FECACA", hint: "Taşınabilir belge" },
+        { ext: ".docx", name: "proje_raporu.docx",folder: "office",  label: "DOCX", color: "#2563EB", tint: "#BFDBFE", hint: "Word belgesi" },
+        { ext: ".xlsx", name: "butce_2026.xlsx",  folder: "office",  label: "XLSX", color: "#16A34A", tint: "#BBF7D0", hint: "Excel hesap tablosu" },
+        { ext: ".pptx", name: "ders_sunumu.pptx", folder: "office",  label: "PPTX", color: "#EA580C", tint: "#FED7AA", hint: "Sunum dosyası" },
+        { ext: ".txt",  name: "hizli_not.txt",    folder: "office",  label: "TXT",  color: "#475569", tint: "#CBD5E1", hint: "Düz metin notu" },
+        { ext: ".html", name: "anasayfa.html",    folder: "web",     label: "HTML", color: "#4F46E5", tint: "#C7D2FE", hint: "Web sayfası kodu" },
+        { ext: ".css",  name: "tasarim.css",      folder: "web",     label: "CSS",  color: "#4338CA", tint: "#C7D2FE", hint: "Sayfa stil dosyası" },
+        { ext: ".js",   name: "etkilesim.js",     folder: "web",     label: "JS",   color: "#CA8A04", tint: "#FEF08A", hint: "JavaScript kodu" },
+        { ext: ".json", name: "ayarlar.json",     folder: "web",     label: "JSON", color: "#0D9488", tint: "#99F6E4", hint: "Veri değişim dosyası" },
+        { ext: ".zip",  name: "yedek_paket.zip",  folder: "archive", label: "ZIP",  color: "#D97706", tint: "#FDE68A", hint: "Sıkıştırılmış arşiv" },
+        { ext: ".exe",  name: "kurulum.exe",      folder: "archive", label: "EXE",  color: "#B45309", tint: "#FDE68A", hint: "Çalıştırılabilir program" }
+      ];
+
+      const progressEl = document.getElementById("progress");
+      const progressFill = document.getElementById("progress-fill");
+      const scoreEl = document.getElementById("score");
+      const streakEl = document.getElementById("streak");
+      const activeFileEl = document.getElementById("active-file");
+      const fileSvgEl = document.getElementById("file-svg");
+      const extPillEl = document.getElementById("ext-pill");
+      const fileTitleEl = document.getElementById("file-title");
+      const fileSubEl = document.getElementById("file-sub");
+      const foldersGrid = document.getElementById("folders-grid");
+      const feedbackBar = document.getElementById("feedback-bar");
+      const arenaEl = document.getElementById("arena");
+      const finishBox = document.getElementById("finish-box");
+      const finishText = document.getElementById("finish-text");
+      const trophyWrap = document.getElementById("trophy-wrap");
+      const controlsRow = document.getElementById("controls-row");
+      const soundToggleBtn = document.getElementById("sound-toggle");
+
+      let deck = [];
+      let idx = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let locked = false;
+      let folderBuckets = {};
+      let soundEnabled = true;
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
+      });
+
+      function playSound(ok) {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = ok ? [587.33, 783.99] : [260, 200];
+          notes.forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = ok ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.001, now + i * 0.08);
+            g.gain.linearRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.24);
+          });
+          setTimeout(() => ctx.close().catch(() => {}), 700);
+        } catch {}
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function renderFolders() {
+        foldersGrid.innerHTML = "";
+        FOLDERS.forEach((folder) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "folder-drop";
+          btn.dataset.folder = folder.id;
+
+          const items = folderBuckets[folder.id] || [];
+          const itemsHtml = items
+            .map((ext) => '<span class="mini-ext">' + ext + '</span>')
+            .join("");
+
+          btn.innerHTML =
+            '<div class="folder-head">' +
+              '<div class="folder-icon">' + folderSvg(folder.color, folder.bg) + '</div>' +
+              '<div>' +
+                '<span class="folder-name">' + folder.name + '</span>' +
+                '<span class="folder-desc">' + folder.desc + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="folder-items">' + (itemsHtml || '<span style="color:#94a3b8;font-weight:500;">Buraya bırak veya tıkla</span>') + '</div>';
+
+          btn.addEventListener("click", () => handleDrop(folder.id, btn));
+          btn.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            btn.classList.add("drag-over");
+          });
+          btn.addEventListener("dragleave", () => {
+            btn.classList.remove("drag-over");
+          });
+          btn.addEventListener("drop", (e) => {
+            e.preventDefault();
+            btn.classList.remove("drag-over");
+            handleDrop(folder.id, btn);
+          });
+
+          foldersGrid.appendChild(btn);
+        });
+      }
+
+      activeFileEl.addEventListener("dragstart", (e) => {
+        activeFileEl.classList.add("dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.setData("text/plain", deck[idx]?.ext || "");
+        }
+      });
+
+      activeFileEl.addEventListener("dragend", () => {
+        activeFileEl.classList.remove("dragging");
+      });
+
+      function startGame() {
+        deck = shuffle(FILES);
+        idx = 0;
+        correctCount = 0;
+        streak = 0;
+        locked = false;
+        folderBuckets = { media: [], office: [], web: [], archive: [] };
+        scoreEl.textContent = "0";
+        streakEl.textContent = "0";
+        feedbackBar.className = "feedback-bar";
+        arenaEl.style.display = "grid";
+        controlsRow.style.display = "flex";
+        finishBox.classList.remove("show");
+        renderFolders();
+        showCard();
+      }
+
+      function showCard() {
+        if (idx >= deck.length) {
+          finishGame();
+          return;
+        }
+        locked = false;
+        const item = deck[idx];
+        progressEl.textContent = `${idx + 1} / ${deck.length}`;
+        progressFill.style.width = `${((idx + 1) / deck.length) * 100}%`;
+        fileSvgEl.innerHTML = fileSvg(item.label, item.color, item.tint);
+        extPillEl.textContent = item.ext;
+        fileTitleEl.textContent = item.name;
+        fileSubEl.textContent = item.hint;
+      }
+
+      function handleDrop(targetFolderId, folderBtn) {
+        if (locked || idx >= deck.length) return;
+        locked = true;
+
+        const current = deck[idx];
+        const targetName = FOLDERS.find((f) => f.id === current.folder)?.name || "";
+
+        if (targetFolderId === current.folder) {
+          correctCount += 1;
+          streak += 1;
+          scoreEl.textContent = String(correctCount);
+          streakEl.textContent = String(streak);
+          folderBuckets[current.folder].push(current.ext);
+          folderBtn.classList.add("correct-flash");
+          feedbackBar.className = "feedback-bar show good";
+          feedbackBar.textContent = `Doğru! ${current.name} → "${targetName}" klasörüne yerleştirildi.`;
+          playSound(true);
+        } else {
+          streak = 0;
+          streakEl.textContent = "0";
+          folderBtn.classList.add("wrong-flash");
+          feedbackBar.className = "feedback-bar show bad";
+          feedbackBar.textContent = `Yanlış klasör. ${current.ext} uzantısı "${targetName}" klasörüne ait olmalıydı.`;
+          playSound(false);
+        }
+
+        setTimeout(() => {
+          idx += 1;
+          renderFolders();
+          showCard();
+        }, 700);
+      }
+
+      function finishGame() {
+        arenaEl.style.display = "none";
+        controlsRow.style.display = "none";
+        feedbackBar.className = "feedback-bar";
+        trophyWrap.innerHTML = `
+          <svg width="88" height="88" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28 18H68V42C68 53.05 59.05 62 48 62C36.95 62 28 53.05 28 42V18Z" fill="#FACC15" stroke="#CA8A04" stroke-width="3"/>
+            <path d="M28 24H18C18 36 22 42 28 42M68 24H78C78 36 74 42 68 42" stroke="#CA8A04" stroke-width="3" stroke-linecap="round"/>
+            <path d="M48 62V76M34 76H62" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+        finishText.textContent = `${deck.length} dosyanın ${correctCount} tanesini doğru klasöre yerleştirdin!`;
+        finishBox.classList.add("show");
+      }
+
+      document.getElementById("restart-btn").addEventListener("click", startGame);
+      document.getElementById("play-again").addEventListener("click", startGame);
+
+      startGame();
+    </script>
+  </body>
+</html>

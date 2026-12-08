@@ -2,13 +2,14 @@ import { ArrowRight } from 'lucide-react';
 
 export function GamesPage() {
   const dosyaUzantiUrl = `${import.meta.env.BASE_URL}dosyauzanti.html`;
+  const dosyaUzantilari2Url = `${import.meta.env.BASE_URL}dosya_uzantilari.html`;
 
   return (
     <main className="max-w-6xl mx-auto px-6 pt-10 pb-16">
       {/* Page Header */}
       <header className="pb-8 border-b border-zinc-200">
         <p className="text-xs font-medium tracking-widest uppercase text-zinc-500 mb-3">
-          Etkileşimli Köşe · 01 Oyun
+          Etkileşimli Köşe · 02 Oyun
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-zinc-950">
           Oyunlar
@@ -20,6 +21,7 @@ export function GamesPage() {
 
       {/* Games Grid */}
       <section className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Game 1: Dosya uzantıları */}
         <a
           href={dosyaUzantiUrl}
           className="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col justify-between hover:border-[#1E3A8A] transition-colors duration-150 group"
@@ -72,6 +74,59 @@ export function GamesPage() {
 
               <p className="mt-2.5 text-sm text-zinc-600 leading-relaxed">
                 Özel dosya çizimleri ve görsel seçenek kartlarıyla görsel, ses, video, belge ve arşiv uzantılarını keşfedin.
+              </p>
+            </div>
+          </div>
+
+          <div className="px-6 pb-6 pt-4 border-t border-zinc-100 flex items-center justify-between text-sm font-medium text-[#1E3A8A]">
+            <span>Oyunu Aç</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </div>
+        </a>
+
+        {/* Game 2: Dosya uzantıları 2 */}
+        <a
+          href={dosyaUzantilari2Url}
+          className="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col justify-between hover:border-[#1E3A8A] transition-colors duration-150 group"
+        >
+          <div>
+            {/* Visual SVG Folder Sorting Preview Banner */}
+            <div className="bg-gradient-to-br from-amber-50 via-slate-50 to-blue-50 border-b border-zinc-200 px-6 py-7 flex items-center justify-center gap-4">
+              <div className="w-16 h-16 bg-white border border-amber-200 rounded-xl shadow-xs flex flex-col items-center justify-center p-2 -rotate-3 group-hover:rotate-0 transition-transform duration-150">
+                <svg className="w-9 h-9" viewBox="0 0 48 48" fill="none">
+                  <path d="M6 12C6 9.8 7.8 8 10 8H19L23 12H38C40.2 12 42 13.8 42 16V36C42 38.2 40.2 40 38 40H10C7.8 40 6 38.2 6 36V12Z" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.5" />
+                  <path d="M18 26H30M24 20V32" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+              </div>
+
+              <div className="text-zinc-400 font-bold text-lg">→</div>
+
+              <div className="w-16 h-20 bg-white border border-indigo-200 rounded-lg shadow-xs flex flex-col items-center justify-center p-2 rotate-3 group-hover:rotate-0 transition-transform duration-150">
+                <svg className="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                  <rect x="8" y="8" width="32" height="32" rx="6" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2.5" />
+                  <path d="M17 20L12 24L17 28M31 20L36 24L31 28M26 17L22 31" stroke="#4F46E5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="mt-1 text-[11px] font-bold text-indigo-700">.html</span>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <span className="font-serif font-semibold text-zinc-900 tabular-nums">
+                  02
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Klasöre Sürükle &amp; Bırak</span>
+                <span aria-hidden="true">·</span>
+                <span>16 Dosya</span>
+              </div>
+
+              <h2 className="mt-3 font-serif text-2xl font-medium text-zinc-950 group-hover:text-[#1E3A8A] transition-colors">
+                Dosya uzantıları 2
+              </h2>
+
+              <p className="mt-2.5 text-sm text-zinc-600 leading-relaxed">
+                Karışık dosya kartlarını sürükleyerek veya dokunarak Medya, Ofis, Web ve Arşiv klasörlerine doğru şekilde yerleştirin.
               </p>
             </div>
           </div>
