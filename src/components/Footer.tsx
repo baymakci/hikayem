@@ -48,6 +48,13 @@ export function Footer({ onNavigate }: FooterProps) {
           </button>
           <button
             type="button"
+            onClick={() => onNavigate('games')}
+            className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Oyunlar
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate('about')}
             className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
           >

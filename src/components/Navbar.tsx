@@ -6,6 +6,7 @@ export type NavTabId =
   | 'stories'
   | 'poems'
   | 'dursunAli'
+  | 'games'
   | 'about';
 
 interface NavbarProps {
@@ -19,6 +20,7 @@ const NAV_ITEMS: Array<{ id: NavTabId; label: string }> = [
   { id: 'stories', label: 'Hikayelerim' },
   { id: 'poems', label: 'Şiirlerim' },
   { id: 'dursunAli', label: 'Dursun Ali Erzincanlı Şiirleri' },
+  { id: 'games', label: 'Oyunlar' },
   { id: 'about', label: 'Hakkımda' },
 ];
 
@@ -32,7 +34,7 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-zinc-200">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -42,10 +44,10 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
           baymakci
         </button>
 
-        {/* Zone 2: 5 Single-line Nav Tabs */}
+        {/* Zone 2: Single-line Nav Tabs */}
         <nav
           aria-label="Ana gezinme"
-          className="hidden lg:flex items-center gap-6"
+          className="hidden lg:flex items-center gap-5 xl:gap-6"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;

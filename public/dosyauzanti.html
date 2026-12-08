@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dosya Uzantıları — baymakci</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --ink: #18181b;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --border: #e4e4e7;
+        --accent: #1e3a8a;
+        --accent-hover: #172554;
+        --ok: #14532d;
+        --ok-bg: #f0fdf4;
+        --ok-border: #bbf7d0;
+        --err: #7f1d1d;
+        --err-bg: #fef2f2;
+        --err-border: #fecaca;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      h1, h2, h3, .font-serif {
+        font-family: "Playfair Display", Georgia, serif;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      header {
+        background: rgba(250, 250, 250, 0.95);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .topbar {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .back-link {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--accent);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      main {
+        padding: 40px 0 64px;
+      }
+
+      .page-header {
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--subtle);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 640px;
+      }
+
+      .toolbar {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px;
+        background: #f4f4f5;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .tab-btn {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tab-btn.active {
+        background: var(--surface);
+        color: var(--accent);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .stats {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 0.875rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stats strong {
+        color: var(--ink);
+      }
+
+      .card {
+        margin-top: 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 32px;
+      }
+
+      .question-meta {
+        font-size: 0.75rem;
+        color: var(--subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ext-display {
+        margin: 16px 0 8px;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2.25rem, 5vw, 3.25rem);
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+      }
+
+      .prompt-text {
+        margin: 0 0 24px;
+        font-size: 1rem;
+        color: var(--muted);
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 20px;
+        }
+      }
+
+      .option-btn {
+        text-align: left;
+        padding: 14px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #f8fafc;
+      }
+
+      .option-btn:disabled {
+        cursor: default;
+      }
+
+      .option-btn.correct {
+        border-color: var(--ok);
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+
+      .option-btn.wrong {
+        border-color: var(--err);
+        background: var(--err-bg);
+        color: var(--err);
+      }
+
+      .feedback {
+        margin-top: 20px;
+        padding: 14px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 0.875rem;
+        display: none;
+      }
+
+      .feedback.show {
+        display: block;
+      }
+
+      .feedback.ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-border);
+        color: var(--ok);
+      }
+
+      .feedback.err {
+        background: var(--err-bg);
+        border-color: var(--err-border);
+        color: var(--err);
+      }
+
+      .actions-row {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .primary-btn {
+        border: 0;
+        background: var(--ink);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .primary-btn:hover {
+        background: var(--accent);
+      }
+
+      .summary {
+        text-align: center;
+        padding: 16px 0;
+      }
+
+      .summary h2 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 500;
+      }
+
+      .summary p {
+        margin: 10px 0 24px;
+        color: var(--muted);
+      }
+
+      .guide-section {
+        margin-top: 40px;
+      }
+
+      .guide-section h2 {
+        font-size: 1.5rem;
+        font-weight: 500;
+        margin: 0 0 16px;
+      }
+
+      .guide-table-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--subtle);
+        font-weight: 600;
+        background: #fafafa;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .ext-cell {
+        font-weight: 600;
+        color: var(--accent);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container topbar">
+        <a href="./" class="brand">baymakci</a>
+        <a href="./#/oyunlar" class="back-link">← Oyunlar Sayfasına Dön</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <p class="kicker">Eğitsel Mini Oyun</p>
+        <h1>Dosya Uzantıları</h1>
+        <p class="lead">
+          Bilgisayar ve web dünyasında sık kullanılan dosya uzantılarının hangi dosya türüne ait olduğunu tahmin edin.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Kategori filtresi">
+          <button type="button" class="tab-btn active" data-cat="Tümü">Tümü</button>
+          <button type="button" class="tab-btn" data-cat="Ofis ve Metin">Ofis ve Metin</button>
+          <button type="button" class="tab-btn" data-cat="Görsel ve Medya">Görsel ve Medya</button>
+          <button type="button" class="tab-btn" data-cat="Web ve Kod">Web ve Kod</button>
+          <button type="button" class="tab-btn" data-cat="Arşiv ve Sistem">Arşiv ve Sistem</button>
+        </div>
+
+        <div class="stats">
+          <span>Puan: <strong id="score-val">0</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Seri: <strong id="streak-val">0</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Soru: <strong id="progress-val">1/10</strong></span>
+        </div>
+      </div>
+
+      <section class="card" id="game-card">
+        <div id="question-view">
+          <div class="question-meta" id="question-meta">Ofis ve Metin</div>
+          <div class="ext-display" id="ext-display">.pdf</div>
+          <p class="prompt-text">Bu dosya uzantısı hangi dosya türünü ifade eder?</p>
+
+          <div class="options-grid" id="options-grid"></div>
+          <div class="feedback" id="feedback-box"></div>
+
+          <div class="actions-row" id="next-row" style="display: none;">
+            <button type="button" class="primary-btn" id="next-btn">Sonraki Soru</button>
+          </div>
+        </div>
+
+        <div id="summary-view" class="summary" style="display: none;">
+          <h2>Oturum Tamamlandı</h2>
+          <p id="summary-text"></p>
+          <button type="button" class="primary-btn" id="restart-btn">Yeniden Oyna</button>
+        </div>
+      </section>
+
+      <section class="guide-section">
+        <h2>Dosya Uzantıları Kısa Rehberi</h2>
+        <div class="guide-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Uzantı</th>
+                <th>Kategori</th>
+                <th>Açıklama</th>
+              </tr>
+            </thead>
+            <tbody id="guide-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const BANK = [
+        {
+          ext: '.pdf',
+          cat: 'Ofis ve Metin',
+          answer: 'Taşınabilir Belge Biçimi (Portable Document Format)',
+          detail: 'Adobe tarafından geliştirilen, cihazdan bağımsız olarak aynı düzeni koruyan belge biçimidir.'
+        },
+        {
+          ext: '.docx',
+          cat: 'Ofis ve Metin',
+          answer: 'Microsoft Word Kelime İşlemci Belgesi',
+          detail: 'Yazılı belgeler, raporlar ve dilekçeler oluşturmak için kullanılan standart Word dosyasıdır.'
+        },
+        {
+          ext: '.xlsx',
+          cat: 'Ofis ve Metin',
+          answer: 'Microsoft Excel Elektronik Tablo Dosyası',
+          detail: 'Satır, sütun, formül ve grafikler içeren hesap tablosu dosyasıdır.'
+        },
+        {
+          ext: '.pptx',
+          cat: 'Ofis ve Metin',
+          answer: 'Microsoft PowerPoint Sunum Dosyası',
+          detail: 'Slaytlardan oluşan sunumları saklamak için kullanılır.'
+        },
+        {
+          ext: '.txt',
+          cat: 'Ofis ve Metin',
+          answer: 'Biçimlendirilmemiş Düz Metin Dosyası',
+          detail: 'Yazı tipi veya renk bilgisi olmadan yalnızca ham karakterleri saklar.'
+        },
+        {
+          ext: '.csv',
+          cat: 'Ofis ve Metin',
+          answer: 'Virgülle Ayrılmış Veri Tablosu',
+          detail: 'Tablo verilerini düz metin olarak satır ve sütunlar halinde saklar.'
+        },
+        {
+          ext: '.jpg',
+          cat: 'Görsel ve Medya',
+          answer: 'Sıkıştırılmış Fotoğraf / Görüntü Dosyası',
+          detail: 'Özellikle fotoğraflar için yaygın kullanılan kayıplı görüntü sıkıştırma biçimidir.'
+        },
+        {
+          ext: '.png',
+          cat: 'Görsel ve Medya',
+          answer: 'Şeffaf Arka Plan Destekli Kayıpsız Görsel',
+          detail: 'Arka planı saydam görseller ve keskin grafikler için tercih edilir.'
+        },
+        {
+          ext: '.svg',
+          cat: 'Görsel ve Medya',
+          answer: 'Ölçeklenebilir Vektör Grafiği',
+          detail: 'Piksel yerine matematiksel eğriler kullandığı için büyütüldüğünde bozulmaz.'
+        },
+        {
+          ext: '.mp3',
+          cat: 'Görsel ve Medya',
+          answer: 'Sıkıştırılmış Ses / Müzik Dosyası',
+          detail: 'Müzik ve ses kayıtlarını küçük dosya boyutunda saklayan yaygın ses biçimidir.'
+        },
+        {
+          ext: '.mp4',
+          cat: 'Görsel ve Medya',
+          answer: 'Çoklu Ortam Video Dosyası',
+          detail: 'Görüntü, ses ve altyazıyı tek kapta birleştiren evrensel video formatıdır.'
+        },
+        {
+          ext: '.html',
+          cat: 'Web ve Kod',
+          answer: 'Web Sayfası İşaretleme Dili Dosyası',
+          detail: 'Tarayıcıların görüntülediği web sayfalarının temel yapısını oluşturur.'
+        },
+        {
+          ext: '.css',
+          cat: 'Web ve Kod',
+          answer: 'Web Sayfası Stil ve Tasarım Dosyası',
+          detail: 'HTML sayfalarının renk, yazı tipi ve yerleşim kurallarını tanımlar.'
+        },
+        {
+          ext: '.js',
+          cat: 'Web ve Kod',
+          answer: 'JavaScript Programlama Kodu Dosyası',
+          detail: 'Web sayfalarına etkileşim ve dinamik davranış kazandıran betik dosyasıdır.'
+        },
+        {
+          ext: '.json',
+          cat: 'Web ve Kod',
+          answer: 'Yapılandırılmış Veri Değişim Dosyası',
+          detail: 'Anahtar-değer çiftleriyle ayarları ve API verilerini taşımak için kullanılır.'
+        },
+        {
+          ext: '.py',
+          cat: 'Web ve Kod',
+          answer: 'Python Programlama Dili Kaynak Kodu',
+          detail: 'Python yorumlayıcısı ile çalıştırılan yazılım kaynak dosyasıdır.'
+        },
+        {
+          ext: '.zip',
+          cat: 'Arşiv ve Sistem',
+          answer: 'Sıkıştırılmış Klasör ve Dosya Arşivi',
+          detail: 'Birden fazla dosya veya klasörü tek bir sıkıştırılmış pakette toplar.'
+        },
+        {
+          ext: '.exe',
+          cat: 'Arşiv ve Sistem',
+          answer: 'Windows Çalıştırılabilir Program Dosyası',
+          detail: 'Windows işletim sisteminde doğrudan çalıştırılabilen uygulama dosyasıdır.'
+        }
+      ];
+
+      let activeCat = 'Tümü';
+      let roundQuestions = [];
+      let currentIdx = 0;
+      let score = 0;
+      let streak = 0;
+      let answered = false;
+
+      const scoreEl = document.getElementById('score-val');
+      const streakEl = document.getElementById('streak-val');
+      const progressEl = document.getElementById('progress-val');
+      const metaEl = document.getElementById('question-meta');
+      const extEl = document.getElementById('ext-display');
+      const optionsGrid = document.getElementById('options-grid');
+      const feedbackBox = document.getElementById('feedback-box');
+      const nextRow = document.getElementById('next-row');
+      const nextBtn = document.getElementById('next-btn');
+      const questionView = document.getElementById('question-view');
+      const summaryView = document.getElementById('summary-view');
+      const summaryText = document.getElementById('summary-text');
+      const restartBtn = document.getElementById('restart-btn');
+      const guideBody = document.getElementById('guide-body');
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function renderGuide() {
+        const rows = activeCat === 'Tümü' ? BANK : BANK.filter((i) => i.cat === activeCat);
+        guideBody.innerHTML = rows
+          .map(
+            (item) =>
+              '<tr>' +
+              '<td class="ext-cell">' + item.ext + '</td>' +
+              '<td>' + item.cat + '</td>' +
+              '<td>' + item.answer + ' — ' + item.detail + '</td>' +
+              '</tr>'
+          )
+          .join('');
+      }
+
+      function startRound() {
+        const pool = activeCat === 'Tümü' ? BANK : BANK.filter((i) => i.cat === activeCat);
+        roundQuestions = shuffle(pool).slice(0, Math.min(10, pool.length));
+        currentIdx = 0;
+        score = 0;
+        streak = 0;
+        updateStats();
+        questionView.style.display = 'block';
+        summaryView.style.display = 'none';
+        renderQuestion();
+        renderGuide();
+      }
+
+      function updateStats() {
+        scoreEl.textContent = String(score);
+        streakEl.textContent = String(streak);
+        progressEl.textContent =
+          Math.min(currentIdx + 1, roundQuestions.length) + '/' + roundQuestions.length;
+      }
+
+      function renderQuestion() {
+        answered = false;
+        feedbackBox.className = 'feedback';
+        feedbackBox.textContent = '';
+        nextRow.style.display = 'none';
+
+        const q = roundQuestions[currentIdx];
+        metaEl.textContent = q.cat;
+        extEl.textContent = q.ext;
+        updateStats();
+
+        const distractors = shuffle(BANK.filter((item) => item.ext !== q.ext)).slice(0, 3);
+        const choices = shuffle([q, ...distractors]);
+
+        optionsGrid.innerHTML = '';
+        choices.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.textContent = choice.answer;
+          btn.addEventListener('click', () => handleAnswer(btn, choice, q));
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(clickedBtn, choice, question) {
+        if (answered) return;
+        answered = true;
+
+        const isCorrect = choice.ext === question.ext;
+        const buttons = optionsGrid.querySelectorAll('.option-btn');
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          if (btn.textContent === question.answer) {
+            btn.classList.add('correct');
+          }
+        });
+
+        if (isCorrect) {
+          score += 10;
+          streak += 1;
+          feedbackBox.className = 'feedback show ok';
+          feedbackBox.textContent = 'Doğru! ' + question.detail;
+        } else {
+          clickedBtn.classList.add('wrong');
+          streak = 0;
+          feedbackBox.className = 'feedback show err';
+          feedbackBox.textContent =
+            'Yanlış. Doğru yanıt: ' + question.answer + '. ' + question.detail;
+        }
+
+        updateStats();
+        nextBtn.textContent =
+          currentIdx + 1 >= roundQuestions.length ? 'Sonucu Gör' : 'Sonraki Soru';
+        nextRow.style.display = 'flex';
+      }
+
+      nextBtn.addEventListener('click', () => {
+        currentIdx += 1;
+        if (currentIdx >= roundQuestions.length) {
+          questionView.style.display = 'none';
+          summaryView.style.display = 'block';
+          const maxScore = roundQuestions.length * 10;
+          summaryText.textContent =
+            roundQuestions.length +
+            ' soruda toplam ' +
+            score +
+            ' / ' +
+            maxScore +
+            ' puan topladınız.';
+        } else {
+          renderQuestion();
+        }
+      });
+
+      restartBtn.addEventListener('click', startRound);
+
+      document.querySelectorAll('.tab-btn').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          activeCat = tab.getAttribute('data-cat') || 'Tümü';
+          startRound();
+        });
+      });
+
+      startRound();
+    </script>
+  </body>
+</html>

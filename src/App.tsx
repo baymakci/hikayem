@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { StoriesPage } from './pages/StoriesPage';
 import { PoemsPage } from './pages/PoemsPage';
 import { DursunAliPage } from './pages/DursunAliPage';
+import { GamesPage } from './pages/GamesPage';
 import { AboutPage } from './pages/AboutPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 
@@ -15,6 +16,7 @@ type RouteState =
   | { page: 'stories' }
   | { page: 'poems' }
   | { page: 'dursunAli' }
+  | { page: 'games' }
   | { page: 'about' }
   | { page: 'detail'; kind: WorkKind; id: string };
 
@@ -41,6 +43,9 @@ function parseHash(hash: string): RouteState {
   if (parts[0] === 'dursun-ali-erzincanli') {
     return { page: 'dursunAli' };
   }
+  if (parts[0] === 'oyunlar') {
+    return { page: 'games' };
+  }
   if (parts[0] === 'hakkimda') {
     return { page: 'about' };
   }
@@ -57,6 +62,8 @@ function toHash(route: RouteState): string {
       return '#/siirlerim';
     case 'dursunAli':
       return '#/dursun-ali-erzincanli';
+    case 'games':
+      return '#/oyunlar';
     case 'about':
       return '#/hakkimda';
     case 'detail':
@@ -243,6 +250,8 @@ export default function App() {
         {route.page === 'dursunAli' && (
           <DursunAliPage autoPlaySignal={dursunAliAutoPlaySignal} />
         )}
+
+        {route.page === 'games' && <GamesPage />}
 
         {route.page === 'about' && (
           <AboutPage
