@@ -60,6 +60,21 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             Hakkımda
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('contact')}
+            className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            İletişim
+          </button>
+          <a
+            href="https://gemini.google.com/share/8d8952a27f1352b8805f735c944e5e1e?skid=ac491157-7a9a-48b9-a1ea-fbd482df7a83"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#1E3A8A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Eğitim haberleri
+          </a>
         </nav>
       </div>
     </footer>

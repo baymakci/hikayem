@@ -7,7 +7,8 @@ export type NavTabId =
   | 'poems'
   | 'dursunAli'
   | 'games'
-  | 'about';
+  | 'about'
+  | 'contact';
 
 interface NavbarProps {
   activeTab: NavTabId;
@@ -22,6 +23,7 @@ const NAV_ITEMS: Array<{ id: NavTabId; label: string }> = [
   { id: 'dursunAli', label: 'Dursun Ali Erzincanlı Şiirleri' },
   { id: 'games', label: 'Oyunlar' },
   { id: 'about', label: 'Hakkımda' },
+  { id: 'contact', label: 'İletişim' },
 ];
 
 export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps) {
@@ -47,7 +49,7 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
         {/* Zone 2: Single-line Nav Tabs */}
         <nav
           aria-label="Ana gezinme"
-          className="hidden lg:flex items-center gap-5 xl:gap-6"
+          className="hidden lg:flex items-center gap-4 xl:gap-5"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -57,7 +59,7 @@ export function Navbar({ activeTab, onNavigate, onOpenWriteModal }: NavbarProps)
                 type="button"
                 onClick={() => handleSelect(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A8A] ${
+                className={`relative py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A8A] ${
                   isActive
                     ? 'text-[#1E3A8A]'
                     : 'text-zinc-600 hover:text-zinc-950'

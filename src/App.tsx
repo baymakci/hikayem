@@ -9,6 +9,7 @@ import { PoemsPage } from './pages/PoemsPage';
 import { DursunAliPage } from './pages/DursunAliPage';
 import { GamesPage } from './pages/GamesPage';
 import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 
 type RouteState =
@@ -18,6 +19,7 @@ type RouteState =
   | { page: 'dursunAli' }
   | { page: 'games' }
   | { page: 'about' }
+  | { page: 'contact' }
   | { page: 'detail'; kind: WorkKind; id: string };
 
 const STORAGE_WORKS_KEY = 'deniz_karahan_user_works_v1';
@@ -49,6 +51,9 @@ function parseHash(hash: string): RouteState {
   if (parts[0] === 'hakkimda') {
     return { page: 'about' };
   }
+  if (parts[0] === 'iletisim') {
+    return { page: 'contact' };
+  }
   return { page: 'home' };
 }
 
@@ -66,6 +71,8 @@ function toHash(route: RouteState): string {
       return '#/oyunlar';
     case 'about':
       return '#/hakkimda';
+    case 'contact':
+      return '#/iletisim';
     case 'detail':
       return route.kind === 'story'
         ? `#/hikayelerim/${encodeURIComponent(route.id)}`
@@ -258,6 +265,10 @@ export default function App() {
             bookmarkedWorks={bookmarkedWorks}
             onSelectWork={openWorkDetail}
           />
+        )}
+
+        {route.page === 'contact' && (
+          <ContactPage onGoToAbout={() => navigateTab('about')} />
         )}
 
         {route.page === 'detail' && activeWork && (
